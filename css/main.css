@@ -1,0 +1,19 @@
+nav {
+  background-color: hsl(220 50% 90% /1);
+  padding: 1rem;
+
+  input {
+    font-size: 1.5rem;
+    font-family: inherit;
+  }
+}
+canvas {
+  width: 800px;
+  height: 600px;
+  border: 10px solid skyblue;
+  margin: 1rem auto;
+  display: block;
+}
+img {
+  border: 10px solid salmon;
+}
