@@ -54,6 +54,23 @@ function addMessage(ev) {
   const metrics = context.measureText(msg);
   context.fillText(msg, canvas.width / 2 - metrics.width / 2, 50);
   context.strokeText(msg, canvas.width / 2 - metrics.width / 2, 50);
-
-  // context.fillRect(100, 100, 300, 100);
 }
+
+// context.fillRect(100, 100, 300, 100);
+// context.strokeRect(100, 100, 300, 100);
+// context.clearRect(100, 100, 300, 100);
+// context.drawImage(image, sx, sy, sWidth, sHeight, dx, dy, dWidth, dHeight)
+// context.beginPath()
+// context.closePath()
+// context.moveTo(x, y)
+// context.arcTo(x1, y1, x2, y2, radius)
+// context.lineTo(x, y)
+// context.fill()
+// context.stroke()
+// context.ellipse(x, y, radiusX, radiusY, rotation, startAngle, endAngle)
+// context.createImageData(width, height)
+// context.createImageData(imageData)
+// context.getImageData(sx, sy, sw, sh)
+// context.putImageData(imageData, dx, dy)
+// context.save()
+// context.restore()
