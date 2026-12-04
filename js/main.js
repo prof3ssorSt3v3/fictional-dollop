@@ -7,6 +7,7 @@ function init() {
 function addListeners() {
   document.getElementById('imgFile').addEventListener('change', loadFromInput);
   document.getElementById('msg').addEventListener('change', addMessage);
+  document.querySelector('nav').addEventListener('dblclick', addVideo);
 }
 function loadFromInput(ev) {
   log(ev.target.files);
@@ -38,6 +39,15 @@ function loadInImg() {
     console.warn(ev);
   });
   img.src = url;
+  img.addEventListener(
+    'dblclick',
+    (ev) => {
+      const canvas = document.getElementById('c');
+      const context = canvas.getContext('2d');
+      staticify(context, img.width, img.height, true);
+    },
+    { once: true },
+  );
 }
 
 function addMessage(ev) {
@@ -74,3 +84,60 @@ function addMessage(ev) {
 // context.putImageData(imageData, dx, dy)
 // context.save()
 // context.restore()
+
+function addVideo() {
+  let vid = document.createElement('video');
+  vid.src = './media/anchorman-escalated.mp4';
+  // vid.volume = 0.5;
+  vid.muted = true;
+  vid.crossOrigin = 'anonymous';
+  const canvas = document.getElementById('c');
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+
+  vid.addEventListener('loadedmetadata', () => {
+    //adjust the canvas size once we know the size of the video
+    canvas.width = vid.videoWidth;
+    canvas.height = vid.videoHeight;
+    canvas.style.width = `${vid.videoWidth}px`;
+    canvas.style.height = `${vid.videoHeight}px`;
+  });
+
+  function render() {
+    if (!vid.paused && !vid.ended) {
+      context.drawImage(vid, 0, 0, canvas.width, canvas.height);
+      //draw one frame at a time on the canvas.
+      staticify(context, canvas.width, canvas.height);
+      // vid.pause();
+    }
+    requestAnimationFrame(render); //microtask to maximize the number of calls to this function
+  }
+  //start the rendering of frames on the canavs once it starts to play
+  vid.addEventListener('play', render); //take advantage of the current framerate and microtasks
+  // vid.addEventListener('timeupdate', render); //much slower
+  vid.play();
+}
+
+function staticify(context, w, h, forced = false) {
+  const randy = Math.random();
+  if (randy > 0.7 || forced) {
+    //in 30% of the frames
+    let imgData = context.getImageData(0, 0, w, h);
+    log(imgData.data.length);
+    //A Uint8ClampedArray in RGBA order
+    for (let index = 0; index < imgData.data.length; index++) {
+      const randypixel = Math.random();
+      if (randypixel > 0.9) {
+        //10% of the pixels for the selected frames
+        let r = imgData.data[index];
+        let g = imgData.data[index + 1];
+        let b = imgData.data[index + 2];
+        let a = imgData.data[index + 3];
+        let avg = Math.floor((r + g + b) / 3);
+        imgData.data[index] = avg;
+        imgData.data[index + 1] = avg;
+        imgData.data[index + 2] = avg;
+      }
+    }
+    context.putImageData(imgData, 0, 0);
+  }
+}
